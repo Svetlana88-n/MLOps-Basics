@@ -65,3 +65,47 @@ Remote is a local folder `../mlops-store`:
 
     uv run dvc push
     uv run dvc pull
+
+## HW4. Tests
+
+Tests are in `tests/` with markers:
+
+- `unit` — metrics and generator unit tests
+- `property` — Hypothesis-based tests
+- `smoke` — smoke checks
+- `e2e` — end-to-end CLI test
+
+Run all tests:
+
+    uv run pytest -v
+
+Run by marker:
+
+    uv run pytest -m unit -v
+    uv run pytest -m property -v
+    uv run pytest -m smoke -v
+    uv run pytest -m e2e -v
+
+## HW5. MLflow
+
+Experiment: `pressure-forecast`.
+
+Start UI:
+
+    uv run mlflow ui --port 5001
+
+Train with tracking:
+
+    uv run python scripts/train.py --epochs 40 --track --run-name baseline
+    uv run python scripts/train.py --epochs 40 --track --run-name smaller-lr --lr 0.0005
+    uv run python scripts/train.py --epochs 40 --track --run-name wider --hidden 64 32
+
+Results:
+
+| Run | lr | hidden | val_rmse | val_mae |
+|---|---|---|---|---|
+| baseline | 0.001 | 32/16 | 0.6629 | 0.5264 |
+| smaller-lr | 0.0005 | 32/16 | 0.7681 | 0.6027 |
+| wider | 0.001 | 64/32 | 0.5681 | 0.4506 |
+
+Best: `wider`.
