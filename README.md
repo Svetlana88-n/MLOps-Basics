@@ -48,3 +48,20 @@ uv run ty check
 ├── uv.lock
 └── README.md
 ```
+## HW3. DVC
+
+Two-stage pipeline:
+
+- `generate` — generates 1000 rows of synthetic pressure data into `data/raw.csv`
+- `summarize` — computes summary statistics and writes `reports/summary.json`
+
+Parameters live in `params.yaml`. Run the pipeline:
+
+    uv run dvc repro
+    uv run dvc dag
+    uv run dvc status
+
+Remote is a local folder `../mlops-store`:
+
+    uv run dvc push
+    uv run dvc pull
