@@ -1,6 +1,3 @@
-# Обучение MLP-регрессора с логированием в MLflow
-# Использует RMSE и MAE из mlops_basics
-
 import mlflow
 import numpy as np
 import pandas as pd
@@ -13,7 +10,6 @@ from mlops_basics.model import PressureMLP
 
 
 def load_data(csv_path="data/raw.csv", seed=42, val_size=0.2):
-    # Читаем данные, делим на train/val
     df = pd.read_csv(csv_path)
     df = df.sample(frac=1.0, random_state=seed).reset_index(drop=True)
 
@@ -21,20 +17,20 @@ def load_data(csv_path="data/raw.csv", seed=42, val_size=0.2):
     val_df = df.iloc[:n_val].reset_index(drop=True)
     train_df = df.iloc[n_val:].reset_index(drop=True)
 
-    # Признаки и цель
+    # признаки и цель
     feature_cols = ["temp", "humidity", "wind", "hour"]
     X_train = train_df[feature_cols].values.astype(np.float32)
     y_train = train_df["pressure_hpa"].values.astype(np.float32).reshape(-1, 1)
     X_val = val_df[feature_cols].values.astype(np.float32)
     y_val = val_df["pressure_hpa"].values.astype(np.float32).reshape(-1, 1)
 
-    # Нормализация X по train
+    # нормализация X по train
     x_mean = X_train.mean(axis=0)
     x_std = X_train.std(axis=0) + 1e-8
     X_train = (X_train - x_mean) / x_std
     X_val = (X_val - x_mean) / x_std
 
-    # Нормализация y по train
+    # нормализация y по train
     y_mean = y_train.mean()
     y_std = y_train.std() + 1e-8
     y_train_n = (y_train - y_mean) / y_std
@@ -55,7 +51,6 @@ def train_model(
     run_name="baseline",
     verbose=True,
 ):
-    # Фиксируем seed
     torch.manual_seed(seed)
     np.random.seed(seed)
 
@@ -68,15 +63,13 @@ def train_model(
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
-    # Модель, оптимизатор, loss
     model = PressureMLP(in_dim=4, hidden=hidden, dropout=dropout)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     criterion = nn.MSELoss()
 
-    # История
     history = {"train_loss": [], "val_rmse": [], "val_mae": []}
 
-    # Логирование в MLflow
+    # логирование в MLflow
     if track:
         mlflow.set_experiment("pressure-forecast")
         mlflow.start_run(run_name=run_name)
@@ -90,7 +83,7 @@ def train_model(
             "seed": seed,
         })
 
-    # Цикл обучения
+    # цикл обучения
     best_val_rmse = float("inf")
     best_state = None
     patience = 7
@@ -111,7 +104,7 @@ def train_model(
 
         train_loss = epoch_loss / n_batches
 
-        # Валидация
+        # валидация
         model.eval()
         preds = []
         with torch.no_grad():
@@ -149,10 +142,9 @@ def train_model(
                 print(f"early stop на эпохе {epoch}, best val_rmse={best_val_rmse:.4f}")
                 break
 
-    # Загружаем лучшую модель
     model.load_state_dict(best_state)
 
-    # Финальные метрики
+    # финальные метрики
     model.eval()
     preds = []
     with torch.no_grad():

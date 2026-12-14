@@ -1,5 +1,5 @@
 # CLI-скрипт для обучения модели
-# Запуск: uv run python scripts/train.py --epochs 40 --track
+# Запуск uv run python scripts/train.py --epochs 40 --track
 
 import argparse
 import json
@@ -35,7 +35,7 @@ def main():
         run_name=args.run_name,
     )
 
-    # Сохраняем модель и метрики (для DVC-стадии train)
+    # сохраняем модель и метрики (для DVC-стадии train)
     os.makedirs("artifacts", exist_ok=True)
     os.makedirs("reports", exist_ok=True)
 
