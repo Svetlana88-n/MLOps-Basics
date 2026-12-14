@@ -5,29 +5,29 @@ stages:
     deps:
     - path: scripts/generate.py
       hash: md5
-      md5: 06aba9d0d8e56bb9d00a6d311802d1cf
-      size: 408
+      md5: cad96ed0c5653a4657fb7118ae65f59e
+      size: 406
     - path: src/mlops_basics/data.py
       hash: md5
-      md5: 5f52434ea3e2702312366e8a095e1195
-      size: 980
+      md5: 1069c1fffbf9b15a763690250c1242e7
+      size: 978
     params:
       params.yaml:
         generate.n: 1000
         generate.noise_std: 0.5
-        generate.seed: 2025
+        generate.seed: 42
     outs:
     - path: data/raw.csv
       hash: md5
-      md5: 8a29871202e052b0c01e1c438c243f20
-      size: 79522
+      md5: 853552f38c4949942e649a1463e660ac
+      size: 79527
   summarize:
     cmd: uv run python -m mlops_basics.summarize
     deps:
     - path: data/raw.csv
       hash: md5
-      md5: 8a29871202e052b0c01e1c438c243f20
-      size: 79522
+      md5: 853552f38c4949942e649a1463e660ac
+      size: 79527
     - path: src/mlops_basics/summarize.py
       hash: md5
       md5: 7a7c5266502b0ae831aadf484f43ffaa
@@ -35,5 +35,5 @@ stages:
     outs:
     - path: reports/summary.json
       hash: md5
-      md5: 3c41d1100abe68bc964eb3107906fcb0
-      size: 237
+      md5: fdbff3ff345e3132a0fa4e2d7bd8e1fd
+      size: 235

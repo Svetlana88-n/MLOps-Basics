@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 
-def generate_pressure_data(n, seed=2025, noise_std=0.5):
+def generate_pressure_data(n, seed=42, noise_std=0.5):
     # Генерируем n строк синтетики
     if n <= 0:
         raise ValueError("n должно быть больше 0")
