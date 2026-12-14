@@ -48,7 +48,7 @@ uv run ty check
 ├── uv.lock
 └── README.md
 ```
-## HW3. DVC
+## DVC
 
 Two-stage pipeline:
 
@@ -66,7 +66,7 @@ Remote is a local folder `../mlops-store`:
     uv run dvc push
     uv run dvc pull
 
-## HW4. Tests
+## Tests
 
 Tests are in `tests/` with markers:
 
@@ -86,7 +86,7 @@ Run by marker:
     uv run pytest -m smoke -v
     uv run pytest -m e2e -v
 
-## HW5. MLflow
+## MLflow
 
 Experiment: `pressure-forecast`.
 
@@ -109,3 +109,39 @@ Results:
 | wider | 0.001 | 64/32 | 0.5681 | 0.4506 |
 
 Best: `wider`.
+
+## DVC experiments and profiling
+
+DVC stage `train` added to `dvc.yaml`. Parameters in `params.yaml`:
+
+    train:
+      epochs: 40
+      lr: 0.001
+      batch_size: 64
+      seed: 42
+
+Run training via DVC:
+
+    uv run dvc repro
+
+DVC experiments with different epochs:
+
+    uv run dvc exp run -n "epochs-20" -S "train.epochs=20"
+    uv run dvc exp run -n "epochs-40" -S "train.epochs=40"
+    uv run dvc exp run -n "epochs-60" -S "train.epochs=60"
+
+Compare:
+
+    uv run dvc exp show --no-pager
+
+Results:
+
+| Experiment | epochs | val_rmse | val_mae |
+|---|---|---|---|
+| epochs-20 | 20 | 0.7791 | 0.6094 |
+| epochs-40 | 40 | 0.6629 | 0.5264 |
+| epochs-60 | 60 | 0.6210 | 0.5024 |
+
+Best: `epochs-60`. Apply it:
+
+    uv run dvc exp apply epochs-60
