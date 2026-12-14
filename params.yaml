@@ -1,0 +1,4 @@
+generate:
+  n: 1000
+  seed: 2025
+  noise_std: 0.5

@@ -1,0 +1,14 @@
+{
+  "n_rows": 1000,
+  "pressure_min": 999.9045,
+  "pressure_max": 1015.1102,
+  "pressure_mean": 1006.9831,
+  "pressure_std": 2.5516,
+  "columns": [
+    "temp",
+    "humidity",
+    "wind",
+    "hour",
+    "pressure_hpa"
+  ]
+}

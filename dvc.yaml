@@ -1,0 +1,21 @@
+stages:
+  generate:
+    cmd: uv run python scripts/generate.py
+    deps:
+      - src/mlops_basics/data.py
+      - scripts/generate.py
+    params:
+      - generate.n
+      - generate.seed
+      - generate.noise_std
+    outs:
+      - data/raw.csv
+
+  summarize:
+    cmd: uv run python -m mlops_basics.summarize
+    deps:
+      - data/raw.csv
+      - src/mlops_basics/summarize.py
+    metrics:
+      - reports/summary.json:
+          cache: false
