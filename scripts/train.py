@@ -1,7 +1,11 @@
 # CLI-скрипт для обучения модели
-# Запуск = uv run python scripts/train.py --epochs 40 --track
+# Запуск: uv run python scripts/train.py --epochs 40 --track
 
 import argparse
+import json
+import os
+
+import torch
 
 from mlops_basics.train import train_model
 
@@ -31,8 +35,27 @@ def main():
         run_name=args.run_name,
     )
 
-    print("final val_rmse:", round(result["final_val_rmse"], 4))
-    print("final val_mae:", round(result["final_val_mae"], 4))
+    # Сохраняем модель и метрики (для DVC-стадии train)
+    os.makedirs("artifacts", exist_ok=True)
+    os.makedirs("reports", exist_ok=True)
+
+    torch.save(result["model"].state_dict(), "artifacts/model.pt")
+
+    metrics = {
+        "final_val_rmse": round(result["final_val_rmse"], 4),
+        "final_val_mae": round(result["final_val_mae"], 4),
+        "epochs": args.epochs,
+        "lr": args.lr,
+        "batch_size": args.batch_size,
+        "seed": args.seed,
+    }
+    with open("reports/train_metrics.json", "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+
+    print("final val_rmse:", metrics["final_val_rmse"])
+    print("final val_mae:", metrics["final_val_mae"])
+    print("model saved -> artifacts/model.pt")
+    print("metrics saved -> reports/train_metrics.json")
 
 
 if __name__ == "__main__":

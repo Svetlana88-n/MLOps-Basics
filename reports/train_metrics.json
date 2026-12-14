@@ -1,0 +1,8 @@
+{
+  "final_val_rmse": 0.6629,
+  "final_val_mae": 0.5264,
+  "epochs": 40,
+  "lr": 0.001,
+  "batch_size": 64,
+  "seed": 42
+}

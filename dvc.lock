@@ -37,3 +37,38 @@ stages:
       hash: md5
       md5: fdbff3ff345e3132a0fa4e2d7bd8e1fd
       size: 235
+  train:
+    cmd: uv run python scripts/train.py --epochs 40 --lr 0.001 --batch-size 64 
+      --seed 42
+    deps:
+    - path: data/raw.csv
+      hash: md5
+      md5: 853552f38c4949942e649a1463e660ac
+      size: 79527
+    - path: scripts/train.py
+      hash: md5
+      md5: 7570ec79cc48ab1ae029e6a2d3318b91
+      size: 2106
+    - path: src/mlops_basics/model.py
+      hash: md5
+      md5: 0743bf3a4ef5566f431312c6da61fa81
+      size: 972
+    - path: src/mlops_basics/train.py
+      hash: md5
+      md5: 909cf1401e272fe582f6e4a25fde01c0
+      size: 5904
+    params:
+      params.yaml:
+        train.batch_size: 64
+        train.epochs: 40
+        train.lr: 0.001
+        train.seed: 42
+    outs:
+    - path: artifacts/model.pt
+      hash: md5
+      md5: ea23f744291698c1cc839e0f6be6c355
+      size: 6693
+    - path: reports/train_metrics.json
+      hash: md5
+      md5: 4c7b4276fc4a7f8b4474ef66017cd834
+      size: 129

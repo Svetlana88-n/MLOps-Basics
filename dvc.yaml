@@ -19,3 +19,22 @@ stages:
     metrics:
       - reports/summary.json:
           cache: false
+
+  train:
+    cmd: uv run python scripts/train.py --epochs ${train.epochs} --lr ${train.lr} --batch-size ${train.batch_size} --seed ${train.seed}
+    deps:
+      - data/raw.csv
+      - src/mlops_basics/model.py
+      - src/mlops_basics/train.py
+      - scripts/train.py
+    params:
+      - train.epochs
+      - train.lr
+      - train.batch_size
+      - train.seed
+    outs:
+      - artifacts/model.pt:
+          cache: false
+    metrics:
+      - reports/train_metrics.json:
+          cache: false
