@@ -1,6 +1,6 @@
 # Образ для инференса ONNX-модели (без PyTorch)
-# Сборка docker build -f Dockerfile.serve -t pressure-api:v1 .
-# Запуск docker run --rm -p 8000:8000 -e MODEL_PATH=/app/artifacts/model.onnx -v %cd%/artifacts:/app/artifacts pressure-api:v1
+# сборка docker build -f Dockerfile.serve -t pressure-api:v1 .
+# запуск docker run --rm -p 8000:8000 pressure-api:v1
 
 FROM python:3.12-slim
 
@@ -9,11 +9,10 @@ WORKDIR /app
 # установка только инференс-зависимости (без PyTorch)
 RUN pip install --no-cache-dir fastapi uvicorn onnxruntime numpy pydantic
 
-# копирование только api.py
+# копируем api.py и модель (оба файла: onnx + внешние данные)
 COPY src/mlops_basics/api.py ./api.py
-
-# созадние папку для модели
-RUN mkdir -p artifacts
+COPY artifacts/model.onnx /app/artifacts/model.onnx
+COPY artifacts/model.onnx.data /app/artifacts/model.onnx.data
 
 # открываем порт
 EXPOSE 8000

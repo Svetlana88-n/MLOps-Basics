@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pressure-api
+  namespace: pressure-stage
+  labels:
+    app: pressure-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pressure-api
+  template:
+    metadata:
+      labels:
+        app: pressure-api
+    spec:
+      containers:
+        - name: api
+          image: pressure-api:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MODEL_PATH
+              value: /app/artifacts/model.onnx
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
