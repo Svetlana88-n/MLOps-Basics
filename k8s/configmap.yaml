@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pressure-api-config
+  namespace: pressure-stage
+data:
+  MODEL_PATH: /app/artifacts/model.onnx
+  APP_VERSION: "0.1.0"

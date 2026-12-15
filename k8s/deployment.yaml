@@ -15,15 +15,28 @@ spec:
       labels:
         app: pressure-api
     spec:
+      initContainers:
+        - name: copy-model
+          image: pressure-api:v1
+          imagePullPolicy: Never
+          command: ["sh", "-c", "cp /app/artifacts/model.onnx /models/model.onnx && cp /app/artifacts/model.onnx.data /models/model.onnx.data"]
+          volumeMounts:
+            - name: models
+              mountPath: /models
       containers:
         - name: api
           image: pressure-api:v1
           imagePullPolicy: Never
           ports:
             - containerPort: 8000
-          env:
-            - name: MODEL_PATH
-              value: /app/artifacts/model.onnx
+          envFrom:
+            - configMapRef:
+                name: pressure-api-config
+            - secretRef:
+                name: pressure-api-secret
+          volumeMounts:
+            - name: models
+              mountPath: /app/artifacts
           readinessProbe:
             httpGet:
               path: /health
@@ -43,3 +56,7 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: pressure-models
