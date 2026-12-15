@@ -146,7 +146,7 @@ Best: `epochs-60`. Apply it:
 
     uv run dvc exp apply epochs-60
 
-##ONNX export and MLflow registry
+## ONNX export and MLflow registry
 
 Export model to ONNX and check parity (PyTorch vs ONNX Runtime):
 
@@ -173,3 +173,35 @@ Parity results:
 | 32 | 2.38e-07 |
 
 Model name: `pressure-regressor`, alias: `champion`.
+
+## Docker
+
+Two images:
+
+- `pressure-train:local` — training image (CPU PyTorch)
+- `pressure-api:v1` — inference image (ONNX Runtime + FastAPI, no PyTorch)
+
+Build training image:
+
+    docker build -f Dockerfile.train -t pressure-train:local .
+
+Run training in container (mount data):
+
+    docker run --rm -v %cd%/data:/app/data pressure-train:local
+
+Build inference image:
+
+    docker build -f Dockerfile.serve -t pressure-api:v1 .
+
+Run API container (mount model):
+
+    docker run --rm -p 8000:8000 -e MODEL_PATH=/app/artifacts/model.onnx -v %cd%/artifacts:/app/artifacts pressure-api:v1
+
+Check API:
+
+    curl http://127.0.0.1:8000/health
+    curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"features\":[[15.0,60.0,5.0,12.0]]}"
+
+Example response: `{"predictions":[1001.23]}`.
+
+Note: ONNX model includes denormalization (y_std * model(x) + y_mean), so predictions are in hPa.
