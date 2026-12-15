@@ -1,5 +1,5 @@
 # CLI-скрипт для обучения модели
-# Запуск uv run python scripts/train.py --epochs 40 --track
+# запуск uv run python scripts/train.py --epochs 40 --track
 
 import argparse
 import json
@@ -39,7 +39,13 @@ def main():
     os.makedirs("artifacts", exist_ok=True)
     os.makedirs("reports", exist_ok=True)
 
-    torch.save(result["model"].state_dict(), "artifacts/model.pt")
+    # в checkpoint кладём state_dict + y_mean, y_std для денормализации в API
+    checkpoint = {
+        "state_dict": result["model"].state_dict(),
+        "y_mean": result["y_mean"],
+        "y_std": result["y_std"],
+    }
+    torch.save(checkpoint, "artifacts/model.pt")
 
     metrics = {
         "final_val_rmse": round(result["final_val_rmse"], 4),

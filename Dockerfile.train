@@ -1,0 +1,24 @@
+# Сборка docker build -f Dockerfile.train -t pressure-train:local .
+# Запуск docker run --rm -v %cd%/artifacts:/app/artifacts pressure-train:local
+
+FROM python:3.12-slim
+
+WORKDIR /app
+
+#  uv
+RUN pip install --no-cache-dir uv
+
+#  зависимости и код (src нужен для сборки пакета)
+COPY pyproject.toml uv.lock README.md ./
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY params.yaml dvc.yaml ./
+
+# зависимости (CPU PyTorch)
+RUN uv sync --frozen --no-dev
+
+# папки для артефактов
+RUN mkdir -p artifacts reports data
+
+# запуск
+CMD ["uv", "run", "python", "scripts/train.py", "--epochs", "40"]

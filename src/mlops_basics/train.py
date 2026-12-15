@@ -1,3 +1,6 @@
+# обучение MLP-регрессора с логированием в MLflow
+# использует RMSE и MAE из mlops_basics
+
 import mlflow
 import numpy as np
 import pandas as pd
@@ -10,6 +13,7 @@ from mlops_basics.model import PressureMLP
 
 
 def load_data(csv_path="data/raw.csv", seed=42, val_size=0.2):
+    # читаем данные, делим на train/val
     df = pd.read_csv(csv_path)
     df = df.sample(frac=1.0, random_state=seed).reset_index(drop=True)
 
@@ -51,13 +55,14 @@ def train_model(
     run_name="baseline",
     verbose=True,
 ):
+    # фиксируем seed
     torch.manual_seed(seed)
     np.random.seed(seed)
 
     X_train, y_train_n, X_val, y_val_n, y_val_raw, stats = load_data(seed=seed)
     x_mean, x_std, y_mean, y_std = stats
 
-    # DataLoader
+
     train_ds = TensorDataset(torch.from_numpy(X_train), torch.from_numpy(y_train_n))
     val_ds = TensorDataset(torch.from_numpy(X_val), torch.from_numpy(y_val_n))
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
@@ -142,6 +147,7 @@ def train_model(
                 print(f"early stop на эпохе {epoch}, best val_rmse={best_val_rmse:.4f}")
                 break
 
+    # загружаем лучшую модель
     model.load_state_dict(best_state)
 
     # финальные метрики
@@ -167,4 +173,6 @@ def train_model(
         "history": history,
         "final_val_rmse": final_rmse,
         "final_val_mae": final_mae,
+        "y_mean": float(y_mean),
+        "y_std": float(y_std),
     }
