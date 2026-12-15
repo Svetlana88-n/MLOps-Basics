@@ -145,3 +145,31 @@ Results:
 Best: `epochs-60`. Apply it:
 
     uv run dvc exp apply epochs-60
+
+##ONNX export and MLflow registry
+
+Export model to ONNX and check parity (PyTorch vs ONNX Runtime):
+
+    uv run python scripts/export.py
+
+Output: `artifacts/model.onnx`, `reports/onnx_validation.json`.
+
+Register model in MLflow Model Registry with alias `champion`:
+
+    uv run python scripts/registry.py
+
+Output: `reports/registry.json`.
+
+DVC stage `export` added to `dvc.yaml`:
+
+    uv run dvc repro
+
+Parity results:
+
+| batch | max_diff |
+|---|---|
+| 1 | 2.98e-08 |
+| 4 | 1.19e-07 |
+| 32 | 2.38e-07 |
+
+Model name: `pressure-regressor`, alias: `champion`.
