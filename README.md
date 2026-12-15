@@ -267,3 +267,33 @@ Rollback:
 
     kubectl -n pressure-stage rollout history deployment/pressure-api
     kubectl -n pressure-stage rollout undo deployment/pressure-api
+
+
+##ConfigMap, Secret, PVC, Quota
+
+ConfigMap `pressure-api-config`: `MODEL_PATH`, `APP_VERSION`.
+
+Secret `pressure-api-secret`: `API_KEY`. Created with:
+
+    kubectl -n pressure-stage create secret generic pressure-api-secret --from-literal=API_KEY=my-secret-key-123 --dry-run=client -o yaml | kubectl apply -f -
+
+PVC `pressure-models` (1Gi): init-container copies model files to the volume.
+
+ResourceQuota `pressure-quota`: limits.cpu=2, limits.memory=2Gi, pods=10.
+
+LimitRange `pressure-limits`: defaults requests 100m/128Mi, limits 500m/512Mi.
+
+Apply:
+
+    kubectl apply -f k8s/configmap.yaml
+    kubectl apply -f k8s/pvc.yaml
+    kubectl apply -f k8s/quota.yaml
+    kubectl apply -f k8s/deployment.yaml
+
+Checks:
+
+- `/health` without key: `{"status":"ok","model_path":"/app/artifacts/model.onnx","version":"0.1.0"}`
+- `/predict` without key: 401 `{"detail":"invalid or missing API key"}`
+- `/predict` with `X-API-Key: my-secret-key-123`: 200 `{"predictions":[1001.23]}`
+- Delete pods: Deployment recreates 3 pods, PVC stays `Bound`
+- Scale to 5: only 4 pods created (quota limits.cpu=2)
