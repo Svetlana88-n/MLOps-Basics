@@ -232,3 +232,38 @@ Experiment: `pressure-forecast`, run: `compose-run`, final_val_rmse: 0.6629.
 Stop:
 
     docker compose down
+
+##  Kubernetes
+
+Manifests in `k8s/`: namespace, deployment (3 replicas), service (NodePort 30080).
+
+Create kind cluster and load image:
+
+    kind create cluster --name pressure-cluster
+    kind load docker-image pressure-api:v1 --name pressure-cluster
+
+Apply manifests:
+
+    kubectl apply -f k8s/namespace.yaml
+    kubectl apply -f k8s/deployment.yaml
+    kubectl apply -f k8s/service.yaml
+
+Check pods:
+
+    kubectl -n pressure-stage get pods
+
+Port-forward and check API:
+
+    kubectl -n pressure-stage port-forward service/pressure-api 8080:80
+    curl http://127.0.0.1:8080/health
+    curl -X POST http://127.0.0.1:8080/predict -H "Content-Type: application/json" -d "{\"features\":[[15.0,60.0,5.0,12.0]]}"
+
+Scaling:
+
+    kubectl -n pressure-stage scale deployment/pressure-api --replicas=5
+    kubectl -n pressure-stage scale deployment/pressure-api --replicas=3
+
+Rollback:
+
+    kubectl -n pressure-stage rollout history deployment/pressure-api
+    kubectl -n pressure-stage rollout undo deployment/pressure-api
