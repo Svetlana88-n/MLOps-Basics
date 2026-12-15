@@ -47,16 +47,16 @@ stages:
       size: 79527
     - path: scripts/train.py
       hash: md5
-      md5: 699094a92987e53b7fe24a5fe43fd4db
-      size: 2344
+      md5: 24397b085925fea0974ff9ea05501396
+      size: 2343
     - path: src/mlops_basics/model.py
       hash: md5
       md5: 0743bf3a4ef5566f431312c6da61fa81
       size: 972
     - path: src/mlops_basics/train.py
       hash: md5
-      md5: 02c3ba65a4400e680ef71cdf26df589d
-      size: 5970
+      md5: 75b514404d5f996efc5df474698195b1
+      size: 5882
     params:
       params.yaml:
         train.batch_size: 64
@@ -85,8 +85,8 @@ stages:
       size: 130
     - path: src/mlops_basics/export.py
       hash: md5
-      md5: 6a5d2d9b367f2ba264d2e89e7c644b32
-      size: 3180
+      md5: c49262a0c24ba74b9161fb6c4de494cb
+      size: 3177
     - path: src/mlops_basics/model.py
       hash: md5
       md5: 0743bf3a4ef5566f431312c6da61fa81
