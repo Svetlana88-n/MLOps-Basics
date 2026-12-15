@@ -205,3 +205,30 @@ Check API:
 Example response: `{"predictions":[1001.23]}`.
 
 Note: ONNX model includes denormalization (y_std * model(x) + y_mean), so predictions are in hPa.
+
+
+##  Docker Compose
+
+Two services: `mlflow` (port 5001) and `training` (depends on mlflow healthcheck).
+
+Start MLflow:
+
+    docker compose up -d mlflow
+
+Check status:
+
+    docker compose ps
+
+Run training:
+
+    docker compose run --rm training
+
+MLflow UI: http://localhost:5001
+
+Experiment: `pressure-forecast`, run: `compose-run`, final_val_rmse: 0.6629.
+
+![MLflow UI](docs/фmlflow.png)
+
+Stop:
+
+    docker compose down
