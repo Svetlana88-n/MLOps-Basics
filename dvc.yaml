@@ -38,3 +38,17 @@ stages:
     metrics:
       - reports/train_metrics.json:
           cache: false
+
+  export:
+    cmd: uv run python scripts/export.py
+    deps:
+      - artifacts/model.pt
+      - src/mlops_basics/export.py
+      - src/mlops_basics/model.py
+      - scripts/export.py
+    outs:
+      - artifacts/model.onnx:
+          cache: false
+    metrics:
+      - reports/onnx_validation.json:
+          cache: false

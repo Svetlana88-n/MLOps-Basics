@@ -47,16 +47,16 @@ stages:
       size: 79527
     - path: scripts/train.py
       hash: md5
-      md5: 7570ec79cc48ab1ae029e6a2d3318b91
-      size: 2106
+      md5: d25756f49ba8f98919b58eba9869811c
+      size: 2105
     - path: src/mlops_basics/model.py
       hash: md5
       md5: 0743bf3a4ef5566f431312c6da61fa81
       size: 972
     - path: src/mlops_basics/train.py
       hash: md5
-      md5: 909cf1401e272fe582f6e4a25fde01c0
-      size: 5904
+      md5: 9c4a3f085e35407bd1176933ac3b1c37
+      size: 5550
     params:
       params.yaml:
         train.batch_size: 64
@@ -72,3 +72,31 @@ stages:
       hash: md5
       md5: 98fddd972223497d9a30cfa85310632c
       size: 128
+  export:
+    cmd: uv run python scripts/export.py
+    deps:
+    - path: artifacts/model.pt
+      hash: md5
+      md5: a35fbd20f397be9cf07022d3b98c8552
+      size: 6693
+    - path: scripts/export.py
+      hash: md5
+      md5: bbb76962cfabaff2d577690276bcb373
+      size: 130
+    - path: src/mlops_basics/export.py
+      hash: md5
+      md5: 129bef093196024476a80be97b1d792b
+      size: 2378
+    - path: src/mlops_basics/model.py
+      hash: md5
+      md5: 0743bf3a4ef5566f431312c6da61fa81
+      size: 972
+    outs:
+    - path: artifacts/model.onnx
+      hash: md5
+      md5: 30eaea74b8e9438f8f9fe154a357e74e
+      size: 2528
+    - path: reports/onnx_validation.json
+      hash: md5
+      md5: e8195e3060702c2e64c3aee20698b290
+      size: 352

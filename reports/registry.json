@@ -1,0 +1,5 @@
+{
+  "model_name": "pressure-regressor",
+  "version": 2,
+  "alias": "champion"
+}
