@@ -227,7 +227,7 @@ MLflow UI: http://localhost:5001
 
 Experiment: `pressure-forecast`, run: `compose-run`, final_val_rmse: 0.6629.
 
-![MLflow UI](docs/фmlflow.png)
+![MLflow UI](docs/mlflow.png)
 
 Stop:
 
