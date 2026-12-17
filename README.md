@@ -318,3 +318,14 @@ Checks:
 - `/predict` with `X-API-Key`: 200, prediction ~1001
 
 All checks pass.
+
+## CI/CD
+
+GitHub Actions workflow in `.github/workflows/ci.yml`.
+
+On push to `main`:
+
+- `test` job: `uv sync --frozen`, `uv run pytest -v` (15 tests)
+- `build` job: `docker build -f Dockerfile.serve -t pressure-api:ci .`
+
+Both jobs pass.
