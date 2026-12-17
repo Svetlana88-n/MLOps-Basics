@@ -329,3 +329,50 @@ On push to `main`:
 - `build` job: `docker build -f Dockerfile.serve -t pressure-api:ci .`
 
 Both jobs pass.
+
+
+## Helm
+
+Helm chart in `helm/pressure-api/`: `Chart.yaml`, `values.yaml`, `templates/` (configmap, service, deployment).
+
+Lint:
+
+    helm lint helm/pressure-api
+
+Install:
+
+    helm install pressure-api helm/pressure-api --namespace pressure-stage
+
+List:
+
+    helm list -n pressure-stage
+
+Upgrade (change appVersion):
+
+    helm upgrade pressure-api helm/pressure-api --namespace pressure-stage --set config.appVersion=helm-v2
+
+Rollback:
+
+    helm rollback pressure-api 1 --namespace pressure-stage
+
+History:
+
+    helm history pressure-api --namespace pressure-stage
+
+Verified: install (rev 1, version helm-v1), upgrade (rev 2, helm-v2), rollback (rev 3, helm-v1).
+
+
+##  Apache Airflow
+
+DAG `pressure_pipeline` in `airflow/dags/pressure_dag.py`:
+
+- `wait_for_raw_csv` — FileSensor, waits for `/opt/airflow/project/data/raw.csv`
+- `summarize` — BashOperator, runs `PYTHONPATH=src python -m mlops_basics.summarize`
+
+Run Airflow:
+
+    docker compose -f docker-compose.airflow.yaml up -d
+
+Airflow UI: http://localhost:8080 (admin / admin)
+
+Trigger DAG `pressure_pipeline` in UI. Both tasks succeed.
