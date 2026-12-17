@@ -297,3 +297,24 @@ Checks:
 - `/predict` with `X-API-Key: my-secret-key-123`: 200 `{"predictions":[1001.23]}`
 - Delete pods: Deployment recreates 3 pods, PVC stays `Bound`
 - Scale to 5: only 4 pods created (quota limits.cpu=2)
+
+
+## Kubernetes configuration check
+
+Script `k8s/check.py` verifies ConfigMap, Secret, PVC, quota and API endpoints.
+
+Run (requires kind cluster running and port-forward on 8080):
+
+    kubectl -n pressure-stage port-forward service/pressure-api 8080:80
+    uv run python k8s/check.py
+
+Checks:
+
+- pods: 3 pods in Running
+- PVC: Bound
+- quota: limits.cpu present
+- `/health`: version=0.1.0 (from ConfigMap)
+- `/predict` without key: 401
+- `/predict` with `X-API-Key`: 200, prediction ~1001
+
+All checks pass.
