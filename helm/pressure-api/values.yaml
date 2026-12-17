@@ -1,0 +1,24 @@
+replicaCount: 2 
+ 
+image: 
+  repository: pressure-api 
+  tag: v1 
+  pullPolicy: Never 
+ 
+service: 
+  type: NodePort 
+  port: 80 
+  targetPort: 8000 
+  nodePort: 30080 
+ 
+config: 
+  modelPath: /app/artifacts/model.onnx 
+  appVersion: "helm-v1" 
+ 
+pvc: 
+  name: pressure-models 
+  size: 1Gi 
+ 
+secret: 
+  name: pressure-api-secret 
+  apiKey: "my-secret-key-123"

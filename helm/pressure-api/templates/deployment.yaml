@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pressure-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: pressure-api
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: pressure-api
+  template:
+    metadata:
+      labels:
+        app: pressure-api
+    spec:
+      initContainers:
+        - name: copy-model
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c", "cp /app/artifacts/model.onnx /models/model.onnx && cp /app/artifacts/model.onnx.data /models/model.onnx.data"]
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      containers:
+        - name: api
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pressure-api-config
+            - secretRef:
+                name: {{ .Values.secret.name }}
+          volumeMounts:
+            - name: models
+              mountPath: /app/artifacts
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ .Values.pvc.name }}

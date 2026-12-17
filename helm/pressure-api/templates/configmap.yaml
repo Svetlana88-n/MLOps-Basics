@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pressure-api-config
+  namespace: {{ .Release.Namespace }}
+data:
+  MODEL_PATH: {{ .Values.config.modelPath | quote }}
+  APP_VERSION: {{ .Values.config.appVersion | quote }}
