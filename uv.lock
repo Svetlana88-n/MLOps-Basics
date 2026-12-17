@@ -2311,6 +2311,7 @@ dependencies = [
     { name = "onnxscript" },
     { name = "pandas" },
     { name = "psutil" },
+    { name = "requests" },
     { name = "torch" },
 ]
 
@@ -2333,6 +2334,7 @@ requires-dist = [
     { name = "onnxscript", specifier = ">=0.7.2" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "psutil", specifier = ">=7.2.2" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "torch", specifier = ">=2.15.0" },
 ]
 
