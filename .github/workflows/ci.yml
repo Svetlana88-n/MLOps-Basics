@@ -34,5 +34,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Create dummy model files
+        run: |
+          mkdir -p artifacts
+          touch artifacts/model.onnx
+          touch artifacts/model.onnx.data
+
       - name: Build inference image
         run: docker build -f Dockerfile.serve -t pressure-api:ci .
