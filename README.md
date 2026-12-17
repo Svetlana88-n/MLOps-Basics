@@ -376,3 +376,5 @@ Run Airflow:
 Airflow UI: http://localhost:8080 (admin / admin)
 
 Trigger DAG `pressure_pipeline` in UI. Both tasks succeed.
+
+![Airflow DAG](docs/airflow_dag.png)
